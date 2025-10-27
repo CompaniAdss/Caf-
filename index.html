@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cafeteria Euler</title>
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: #f5f3f0;
+    margin: 0;
+    color: #3e2f1c;
+  }
+  header {
+    background: #4a2c2a;
+    color: #fff;
+    padding: 20px;
+    text-align: center;
+  }
+  h1 { margin: 0; }
+  .slogan { font-style: italic; color: #e0c9a6; }
+  .coffee-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    padding: 30px;
+  }
+  .coffee-item {
+    background: #fff;
+    border: 2px solid #d2b48c;
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    transition: 0.3s;
+    cursor: pointer;
+  }
+  .coffee-item:hover { box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+  .coffee-item img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 15px;
+  }
+  footer {
+    background: #4a2c2a;
+    color: #fff;
+    text-align: center;
+    padding: 15px;
+    margin-top: 40px;
+  }
+  /* tela de pagamento */
+  .pagamento { display: none; padding: 30px; max-width: 400px; margin: 0 auto; background: #fff; border: 2px solid #d2b48c; border-radius: 15px; }
+  .pagamento h2 { text-align: center; margin-bottom: 10px; }
+  .metodo-btn { padding: 10px 12px; margin: 5px; border-radius: 10px; border: 1px solid #d2b48c; cursor: pointer; background: #fff; }
+  .metodo-btn.active { background: #4a2c2a; color: #fff; }
+  .cartao-form, .pix-form { display: none; margin-top: 15px; }
+  .cartao-form.active, .pix-form.active { display: block; }
+  .cartao-form .field { margin-bottom: 10px; display:flex; flex-direction:column; }
+  .cartao-form input, .cartao-form select { padding: 8px; border-radius: 8px; border: 1px solid #d2b48c; }
+  .cartao-form button { margin-top: 10px; padding: 10px; border-radius: 10px; border: none; background: #4a2c2a; color: #fff; cursor: pointer; width: 100%; }
+  .pix-form img { width: 180px; height: 180px; object-fit: cover; display: block; margin: 10px auto; border-radius: 10px; }
+  .voltar { margin-top: 15px; padding: 8px; width: 100%; border-radius: 10px; border:none; background:#d2b48c; cursor:pointer; }
+  .error { color:red; font-size:12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Cafeteria Euler</h1>
+  <p class="slogan">“O café que desperta”</p>
+</header>
+
+<section class="coffee-list" id="lista-produtos">
+  <div class="coffee-item" data-nome="Espresso Clássico" data-valor="8,00">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBjoOZ3gTAjdR9GRXOBjKL7WDanyLgIE2YVVNNhWLreA&s=10" alt="Espresso Clássico">
+    <h3>Espresso Clássico</h3>
+    <p>R$ 8,00</p>
+  </div>
+  <div class="coffee-item" data-nome="Cappuccino Cremoso" data-valor="12,00">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNmMqi_f1QAoBZIBNP2AJfh9silbjLe0F04FioXfKoyQ&s=10" alt="Cappuccino Cremoso">
+    <h3>Cappuccino Cremoso</h3>
+    <p>R$ 12,00</p>
+  </div>
+  <div class="coffee-item" data-nome="Mocha com Chocolate" data-valor="14,00">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ0V6m34_wz4V1gg1qU51F0p7Ru58JxuaEHdhmqKcLpSQ&s=10" alt="Mocha com Chocolate">
+    <h3>Mocha com Chocolate</h3>
+    <p>R$ 14,00</p>
+  </div>
+</section>
+
+<section class="pagamento" id="tela-pagamento">
+  <h2 id="nome-produto">Produto</h2>
+  <p id="valor-produto">Valor: R$ 0,00</p>
+
+  <div style="text-align:center;">
+    <button class="metodo-btn active" data-metodo="cartao">Cartão</button>
+    <button class="metodo-btn" data-metodo="pix">Pix</button>
+  </div>
+
+  <div class="cartao-form active">
+    <div class="field"><label>Nome do Titular</label><input type="text" id="nome-titular" placeholder="Como no cartão"></div>
+    <div class="field"><label>Número do Cartão</label><input type="text" id="num-cartao" placeholder="0000 0000 0000 0000" maxlength="19"></div>
+    <div class="field"><label>Validade (MM/AA)</label><input type="text" id="validade" placeholder="MM/AA" maxlength="5"></div>
+    <div class="field"><label>CVV</label><input type="text" id="cvv" placeholder="123" maxlength="4"></div>
+    <div class="field"><label>Tipo</label>
+      <select id="tipo-cartao"><option value="debito">Débito</option><option value="credito">Crédito</option></select>
+    </div>
+    <button id="pagar-cartao">Pagar (Simulação)</button>
+    <div class="error" id="erro-cartao"></div>
+  </div>
+
+  <div class="pix-form">
+    <p style="text-align:center;">Escaneie o QR Code ou copie a chave:</p>
+    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=38196552807" alt="QR Pix">
+    <p style="text-align:center;">Chave Pix: <strong>38196552807</strong></p>
+    <button onclick="copiarPix()">Copiar chave</button>
+  </div>
+
+  <button class="voltar" onclick="voltarProdutos()">Voltar para produtos</button>
+</section>
+
+<footer>
+  <p>Contato: (11) 96382-1603</p>
+  <p>Rua São Carlos, n°322, Nova Esperança - Manaus</p>
+</footer>
+
+<script>
+  const itens = document.querySelectorAll('.coffee-item');
+  const telaPag = document.getElementById('tela-pagamento');
+  const lista = document.getElementById('lista-produtos');
+  const nomeProd = document.getElementById('nome-produto');
+  const valorProd = document.getElementById('valor-produto');
+
+  const btnMetodo = document.querySelectorAll('.metodo-btn');
+  const cartaoForm = document.querySelector('.cartao-form');
+  const pixForm = document.querySelector('.pix-form');
+
+  let produtoAtual = null;
+
+  itens.forEach(i=>{
+    i.addEventListener('click', ()=>{
+      produtoAtual = { nome:i.dataset.nome, valor:i.dataset.valor };
+      nomeProd.innerText = produtoAtual.nome;
+      valorProd.innerText = 'Valor: R$ ' + produtoAtual.valor;
+      lista.style.display='none';
+      telaPag.style.display='block';
+      cartaoForm.classList.add('active');
+      pixForm.classList.remove('active');
+      btnMetodo.forEach(b=>b.classList.remove('active'));
+      btnMetodo[0].classList.add('active');
+    });
+  });
+
+  btnMetodo.forEach(b=>{
+    b.addEventListener('click', ()=>{
+      btnMetodo.forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      if(b.dataset.metodo==='cartao'){ cartaoForm.classList.add('active'); pixForm.classList.remove('active'); }
+      else { cartaoForm.classList.remove('active'); pixForm.classList.add('active'); }
+    });
+  });
+
+  document.getElementById('pagar-cartao').addEventListener('click', ()=>{
+    const nome = document.getElementById('nome-titular').value.trim();
+    const num = document.getElementById('num-cartao').value.replace(/\s/g,'');
+    const val = document.getElementById('validade').value.trim();
+    const cvv = document.getElementById('cvv').value.trim();
+    const erro = document.getElementById('erro-cartao');
+    erro.innerText='';
+    if(!nome || !num || !val || !cvv){ erro.innerText='Preencha todos os campos'; return; }
+    // simulação
+    alert(`Pagamento simulado concluído: ${produtoAtual.nome} — R$ ${produtoAtual.valor}`);
+    resetForm();
+    voltarProdutos();
+  });
+
+  function voltarProdutos(){
+    telaPag.style.display='none';
+    lista.style.display='grid';
+  }
+
+  function resetForm(){
+    document.getElementById('nome-titular').value='';
+    document.getElementById('num-cartao').value='';
+    document.getElementById('validade').value='';
+    document.getElementById('cvv').value='';
+    document.getElementById('erro-cartao').innerText='';
+  }
+
+  function copiarPix(){
+    navigator.clipboard?.writeText('38196552807').then(()=>alert('Chave Pix copiada!')).catch(()=>alert('Não foi possível copiar.'));
+  }
+</script>
+
+</body>
+</html>
